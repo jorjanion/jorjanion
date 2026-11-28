@@ -1,4 +1,4 @@
-name: Auto-Sort Featured Projects by Stars
+name: Auto-Sort Projects & Contributions
 
 on:
   schedule:
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 jobs:
-  sort-projects:
+  sort-tables:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,6 +41,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes in order. Nothing to commit."
           else
-            git commit -m "chore(auto): sort featured projects by star count [skip ci]"
+            git commit -m "chore(auto): sort projects by stars and contributions by merged PRs [skip ci]"
             git push
           fi
