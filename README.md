@@ -65,3 +65,13 @@
 | 📻 **[AirFlash](https://github.com/Ding-Kyoma/AirFlash)** | Stream Windows desktop audio to HomePod over AirPlay 2 with synchronized playback. | [![PRs merged](https://img.shields.io/github/issues-search?query=repo%3ADing-Kyoma%2FAirFlash%20is%3Amerged%20author%3Ajorjanion&label=PRs%20merged&style=flat-square&color=8957e5&labelColor=24292e)](https://github.com/Ding-Kyoma/AirFlash/pulls?q=is%3Amerged+author%3Ajorjanion) | `Rust` `C#` `.NET 10` `AirPlay 2` `WASAPI` | [![Stars](https://img.shields.io/github/stars/Ding-Kyoma/AirFlash?style=flat-square&color=eac54f&labelColor=24292e&label=%E2%98%85)](https://github.com/Ding-Kyoma/AirFlash/stargazers) |
 | 📑 **[Kova](https://github.com/KovaMD/Kova)** | Modern native Markdown presentation editor turning plain text into polished slides. | [![PRs merged](https://img.shields.io/github/issues-search?query=repo%3AKovaMD%2FKova%20is%3Amerged%20author%3Ajorjanion&label=PRs%20merged&style=flat-square&color=8957e5&labelColor=24292e)](https://github.com/KovaMD/Kova/pulls?q=is%3Amerged+author%3Ajorjanion) | `Rust` `Tauri` `TypeScript` `React` | [![Stars](https://img.shields.io/github/stars/KovaMD/Kova?style=flat-square&color=eac54f&labelColor=24292e&label=%E2%98%85)](https://github.com/KovaMD/Kova/stargazers) |
 <!-- CONTRIBUTIONS:END -->
+
+---
+
+## 📫 Contact
+
+<p align="left">
+  <a href="mailto:jorge.paris.f@gmail.com"><img src="https://img.shields.io/badge/Email-jorge.paris.f%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
+  <img src="https://img.shields.io/badge/Discord-%40titoonion-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" />
+</p>
+
