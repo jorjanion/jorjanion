@@ -2,7 +2,8 @@
 """
 Automatically sorts:
 1. Featured Projects table by GitHub stars (descending)
-2. Open Source Contributions table by merged Pull Requests count (descending)
+2. Open Source Contributions table by merged Pull Requests or authored commits count (descending),
+   updating static commit-count badges in place.
 """
 
 import os
@@ -56,7 +57,45 @@ def get_merged_prs(repo: str, token: str | None = None) -> int:
         print(f"[!] Warning: could not fetch merged PRs for {repo}: {e}")
         return 0
 
-def sort_table_section(content: str, start_marker: str, end_marker: str, metric_fn, metric_name: str, token: str | None) -> str:
+def get_authored_commits(repo: str, token: str | None = None) -> int | None:
+    url = f"https://api.github.com/repos/{repo}/commits?author={AUTHOR}&per_page=1"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "GitHub-Profile-AutoSorter",
+            "Accept": "application/vnd.github.v3+json",
+        }
+    )
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            link_header = resp.headers.get("Link", "")
+            match = re.search(r'[?&]page=(\d+)>;\s*rel="last"', link_header)
+            if match:
+                return int(match.group(1))
+            data = json.loads(resp.read().decode("utf-8"))
+            if isinstance(data, list):
+                return len(data)
+            return 0
+    except Exception as e:
+        print(f"[!] Warning: could not fetch authored commits for {repo}: {e}")
+        return None
+
+def score_project_row(repo: str, row: str, token: str | None) -> tuple[int, str, str]:
+    return get_stars(repo, token), row, "stars"
+
+def score_contribution_row(repo: str, row: str, token: str | None) -> tuple[int, str, str]:
+    commit_badge = re.search(r"(https://img\.shields\.io/badge/Commits-)(\d+)(-)", row)
+    if commit_badge:
+        count = get_authored_commits(repo, token)
+        if count is not None:
+            updated_row = f"{row[:commit_badge.start(2)]}{count}{row[commit_badge.end(2):]}"
+            return count, updated_row, "commits"
+        return int(commit_badge.group(2)), row, "commits (cached)"
+    return get_merged_prs(repo, token), row, "merged PRs"
+
+def sort_table_section(content: str, start_marker: str, end_marker: str, row_metric_fn, token: str | None) -> str:
     pattern = re.compile(
         rf"({re.escape(start_marker)}\s*\n)(.*?)(\n\s*{re.escape(end_marker)})",
         re.DOTALL
@@ -83,9 +122,9 @@ def sort_table_section(content: str, start_marker: str, end_marker: str, metric_
         m = re.search(r"https://github\.com/([a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+)", row)
         if m:
             repo = m.group(1)
-            score = metric_fn(repo, token)
-            print(f"-> {repo}: {score} {metric_name}")
-            data.append((score, idx, row))
+            score, updated_row, label = row_metric_fn(repo, row, token)
+            print(f"-> {repo}: {score} {label}")
+            data.append((score, idx, updated_row))
         else:
             data.append((0, idx, row))
 
@@ -117,18 +156,16 @@ def main():
         content,
         PROJECTS_START,
         PROJECTS_END,
-        get_stars,
-        "stars",
+        score_project_row,
         token
     )
 
-    print("\n--- Sorting Open Source Contributions by Merged PRs ---")
+    print("\n--- Sorting Open Source Contributions by Merged PRs / Commits ---")
     content_after_all = sort_table_section(
         content_after_projects,
         CONTRIBUTIONS_START,
         CONTRIBUTIONS_END,
-        get_merged_prs,
-        "merged PRs",
+        score_contribution_row,
         token
     )
 
